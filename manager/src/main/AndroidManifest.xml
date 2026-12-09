@@ -31,8 +31,9 @@
         android:label="@string/permission_label"
         android:permissionGroup="io.github.flexowneral.nonrootbridge.permission-group.API"
         android:protectionLevel="dangerous" />
+    <!-- The pinned upstream provider requests the original app's permission. Do not carry it into the fork. -->
     <uses-permission
-        android:name="io.github.flexowneral.nonrootbridge.permission.API_V23"
+        android:name="moe.shizuku.manager.permission.API_V23"
         tools:node="remove" />
 
     <permission
