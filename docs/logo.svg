@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="16 16 76 76" role="img" aria-label="Nonroot Bridge">
-  <rect x="16" y="16" width="76" height="76" rx="19" fill="#201941"/>
-  <path d="M29,62 C33,47 43,39 54,39 C65,39 75,47 79,62" fill="none" stroke="#BCFFD9" stroke-width="5" stroke-linecap="round"/>
-  <path d="M42,45 L42,64 M54,41 L54,64 M66,45 L66,64" fill="none" stroke="#BCFFD9" stroke-width="3" stroke-linecap="round"/>
-  <path d="M29,65 L79,65" fill="none" stroke="#B294FF" stroke-width="5" stroke-linecap="round"/>
-  <path d="M25,60 H32 Q34,60 34,62 V68 Q34,70 32,70 H25 Q23,70 23,68 V62 Q23,60 25,60 Z M76,60 H83 Q85,60 85,62 V68 Q85,70 83,70 H76 Q74,70 74,68 V62 Q74,60 76,60 Z" fill="#A7BAFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 108 108">
+  <title>Nonroot Bridge</title>
+  <rect x="0" y="0" width="108" height="108" rx="25" fill="#17413C"/>
+  <path d="M36 70V41m0 15c0-9 6-15 14-15s14 6 14 15v14" fill="none" stroke="#E4FFF4" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="77" cy="70" r="4.8" fill="#F3CDFF"/>
 </svg>

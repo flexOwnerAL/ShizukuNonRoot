@@ -339,6 +339,12 @@
 
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton android:id="@+id/manual_pair"
+            style="@style/Widget.Material3Expressive.Button.OutlinedButton" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/nonroot_pair_manual" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/start_after_pair"
+            style="@style/Widget.Material3Expressive.Button.TonalButton" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/nonroot_pair_start" />
     </LinearLayout>
 
 </rikka.widget.borderview.BorderNestedScrollView>

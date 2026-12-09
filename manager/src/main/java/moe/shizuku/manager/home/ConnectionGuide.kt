@@ -8,7 +8,8 @@ import android.provider.Settings
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.R
 import moe.shizuku.manager.model.ServiceStatus
-import moe.shizuku.manager.shell.ShellTutorialActivity
+import android.widget.Toast
+import rikka.core.util.ClipboardUtils
 import moe.shizuku.manager.starter.Starter
 
 internal object ConnectionGuide {
@@ -68,26 +69,17 @@ internal object ConnectionGuide {
         return if (value == -1) context.getString(R.string.nonroot_unknown) else flag(context, value == 1)
     }
 
-    fun showTerminalOptions(context: Context, running: Boolean) {
-        val choices = arrayOf(context.getString(R.string.nonroot_termux), context.getString(R.string.nonroot_userland))
+    fun showTerminalOptions(context: Context, initialChoice: Int) {
+        val termux = initialChoice == 0
+        val help = if (termux) R.string.nonroot_termux_install else R.string.nonroot_userland_install
+        // UserLAnd uses its own distro package manager; don't suggest Android root or sudo.
+        val adbCommands = "adb pair IP:PAIR_PORT\nadb connect IP:PORT\nadb -s IP:PORT shell id -u\nadb -s IP:PORT shell ${Starter.userCommand}"
         MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.nonroot_terminal_title)
-            .setItems(choices) { _, index ->
-                val help = if (index == 0) R.string.nonroot_termux_install else R.string.nonroot_userland_install
-                val instructions = listOf(
-                    context.getString(help),
-                    context.getString(R.string.nonroot_terminal_steps, Starter.userCommand),
-                ).joinToString("\n\n")
-                MaterialAlertDialogBuilder(context)
-                    .setTitle(choices[index])
-                    .setMessage(instructions)
-                    .setPositiveButton(android.R.string.ok, null)
-                    .apply {
-                        if (index == 0 && running) setNeutralButton(R.string.nonroot_termux_rish) { _, _ ->
-                            context.startActivity(Intent(context, ShellTutorialActivity::class.java))
-                        }
-                    }
-                    .show()
+            .setTitle(if (termux) R.string.nonroot_termux else R.string.nonroot_userland)
+            .setMessage(context.getString(help) + "\n\n" + context.getString(R.string.nonroot_terminal_steps, Starter.userCommand))
+            .setPositiveButton(R.string.nonroot_copy_adb) { _, _ ->
+                if (ClipboardUtils.put(context, adbCommands))
+                    Toast.makeText(context, R.string.nonroot_command_copied, Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()

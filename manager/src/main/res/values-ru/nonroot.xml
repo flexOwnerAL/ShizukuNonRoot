@@ -26,7 +26,6 @@
     <string name="nonroot_termux_install">Установите ADB в Termux: pkg install android-tools</string>
     <string name="nonroot_userland_install">Установите свежий ADB с поддержкой pair из репозитория дистрибутива. В Debian/Ubuntu пакет называется adb. Если pair недоступна, используйте Termux.</string>
     <string name="nonroot_terminal_steps">1. Откройте окно сопряжения по коду в настройках Android. В терминале выполните adb pair IP:ПОРТ_СОПРЯЖЕНИЯ и введите код с экрана Android.\n\n2. Возьмите адрес и порт подключения с главного экрана отладки: adb connect IP:ПОРТ\n\n3. Проверьте: adb -s IP:ПОРТ shell id -u\nОжидаемый результат: 2000.\n\n4. Запуск службы:\nadb -s IP:ПОРТ shell %1$s</string>
-    <string name="nonroot_termux_rish">Инструкция по rish</string>
     <string name="nonroot_start_button">Запустить</string>
     <string name="nonroot_start_connecting">1. Подключение к отладке Android по Wi‑Fi…</string>
     <string name="nonroot_start_waiting">2. Команда выполнена. Ожидание службы ADB…</string>
@@ -34,4 +33,26 @@
     <string name="nonroot_start_failed">Запуск не завершился. Проверьте сопряжение и журнал ниже.</string>
     <string name="nonroot_start_unreachable">Порт не отвечает. Проверьте, что отладка по Wi‑Fi включена, и укажите порт подключения, а не сопряжения.</string>
     <string name="nonroot_start_timeout">Служба не подключилась вовремя. Вернитесь на главный экран и откройте «Диагностика подключения».</string>
+    <string name="nonroot_tab_connection">Подключение</string>
+    <string name="nonroot_tab_terminal">Терминал</string>
+    <string name="nonroot_tab_access">Доступ</string>
+    <string name="nonroot_nroot_terminal">Терминал nroot</string>
+    <string name="nonroot_nroot_intro">Экспортируй скрипт из этого APK: он установит nroot в Termux без root. Запусти службу и подтверди первый запрос в Nonroot Bridge.</string>
+    <string name="nonroot_export_setup">Экспортировать скрипт для Termux</string>
+    <string name="nonroot_export_files">Экспортировать nroot и DEX в ZIP</string>
+    <string name="nonroot_export_saved">В «Загрузках»: %1$s</string>
+    <string name="nonroot_export_failed">Не удалось экспортировать. Проверь свободное место и попробуй снова.</string>
+    <string name="nonroot_copy_setup">Копировать команду установки</string>
+    <string name="nonroot_copy_check">Копировать проверку UID</string>
+    <string name="nonroot_copy_adb">Копировать команды ADB</string>
+    <string name="nonroot_copy_usb">Копировать команду USB</string>
+    <string name="nonroot_command_copied">Команда скопирована</string>
+    <string name="nonroot_open_guide">Открыть руководство</string>
+    <string name="nonroot_pair_manual">Ввести порт и код</string>
+    <string name="nonroot_pair_manual_help">В «Беспроводной отладке» выбери «Подключить устройство с помощью кода» и введи код и порт из этого окна. На одном экране удобнее уведомление; для ручного ввода открой оба приложения в режиме разделённого экрана, чтобы код Android не закрылся.</string>
+    <string name="nonroot_pair_code_required">Введи шестизначный код Android</string>
+    <string name="nonroot_pair_working">Сопряжение с Android…</string>
+    <string name="nonroot_pair_retry">Сопряжение не прошло. Открой новый код в Android и попробуй снова.</string>
+    <string name="nonroot_pair_start">Запустить Nonroot Bridge</string>
+    <string name="nonroot_copy_full_setup">Копировать установку + ADB по Wi-Fi</string>
 </resources>

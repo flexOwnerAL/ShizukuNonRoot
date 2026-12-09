@@ -10,6 +10,9 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.tabs.TabLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppBarActivity
 import moe.shizuku.manager.databinding.AboutDialogBinding
@@ -41,11 +44,36 @@ abstract class HomeActivity : AppBarActivity() {
     private val appsModel by appsViewModel()
     private val adapter by unsafeLazy { HomeAdapter(homeModel, appsModel) }
 
+    private var selectedSection = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val binding = HomeActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        val barHeight = binding.root.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            view.setPadding(bars.left, barHeight + bars.top, bars.right, bars.bottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(binding.root)
+        val titles = listOf(R.string.nonroot_tab_connection, R.string.nonroot_tab_terminal, R.string.nonroot_tab_access)
+        for (res in titles) binding.sections.addTab(binding.sections.newTab().setText(res))
+        selectedSection = (savedInstanceState?.getInt("section") ?: 0).coerceIn(titles.indices)
+        binding.sections.getTabAt(selectedSection)?.select()
+        adapter.section = selectedSection
+        adapter.updateData()
+        binding.sections.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                selectedSection = tab.position
+                adapter.section = selectedSection
+                adapter.updateData()
+                binding.list.scrollToPosition(0)
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) { binding.list.scrollToPosition(0) }
+        })
 
         homeModel.serviceStatus.observe(this) {
             adapter.updateData()
@@ -64,6 +92,11 @@ abstract class HomeActivity : AppBarActivity() {
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("section", selectedSection)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onResume() {

@@ -143,6 +143,10 @@ class AdbPairingService : Service() {
     private fun onInput(code: String, port: Int): Notification {
         GlobalScope.launch(Dispatchers.IO) {
             val host = "127.0.0.1"
+            if (port !in 1..65535 || !code.matches(Regex("[0-9]{6}"))) {
+                handleResult(false, AdbInvalidPairingCodeException())
+                return@launch
+            }
 
             val key = try {
                 AdbKey(PreferenceAdbKeyStore(ShizukuSettings.getPreferences()), "nonroot-bridge")
@@ -152,7 +156,7 @@ class AdbPairingService : Service() {
             }
 
             AdbPairingClient(host, port, code, key).runCatching {
-                start()
+                use { it.start() }
             }.onFailure {
                 handleResult(false, it)
             }.onSuccess {

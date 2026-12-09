@@ -1,5 +1,5 @@
 <resources>
-    <color name="nonroot_launcher_bg">#201941</color>
+    <color name="nonroot_launcher_bg">#17413C</color>
     <string name="nonroot_author">Fork by flexOwnerAL · Based on RikkaApps/Shizuku</string>
     <string name="nonroot_diagnostics">Connection diagnostics</string>
     <string name="nonroot_refresh">Refresh status card</string>
@@ -27,7 +27,6 @@
     <string name="nonroot_termux_install">Install ADB in Termux: pkg install android-tools</string>
     <string name="nonroot_userland_install">Install a recent ADB with pair support from the distribution package manager. In Debian/Ubuntu, the package is adb; on versions without pair, use Termux.</string>
     <string name="nonroot_terminal_steps">1. In Android Wireless debugging, open Pair device with pairing code. In your terminal run adb pair IP:PAIR_PORT and enter the Android code.\n\n2. Use the IP and connection port on the main screen: adb connect IP:PORT\n\n3. Check: adb -s IP:PORT shell id -u\nExpected result: 2000.\n\n4. To start the service:\nadb -s IP:PORT shell %1$s</string>
-    <string name="nonroot_termux_rish">rish guide</string>
     <string name="nonroot_start_button">Start</string>
     <string name="nonroot_start_connecting">1. Connecting to Android Wireless debugging…</string>
     <string name="nonroot_start_waiting">2. Starter finished. Waiting for the ADB service…</string>
@@ -35,4 +34,26 @@
     <string name="nonroot_start_failed">The starter did not complete. Check the pairing and review the log below.</string>
     <string name="nonroot_start_unreachable">No response from this port. Verify Wireless debugging is on, and use the connection port rather than the pairing port.</string>
     <string name="nonroot_start_timeout">The service did not connect in time. Return to the home screen and open Connection diagnostics.</string>
+    <string name="nonroot_tab_connection">Connection</string>
+    <string name="nonroot_tab_terminal">Terminal</string>
+    <string name="nonroot_tab_access">Access</string>
+    <string name="nonroot_nroot_terminal">nroot terminal</string>
+    <string name="nonroot_nroot_intro">Export the Termux script from this APK. It installs nroot in Termux without root. Keep the service running and approve the first request in Nonroot Bridge.</string>
+    <string name="nonroot_export_setup">Export Termux setup script</string>
+    <string name="nonroot_export_files">Export nroot and DEX as ZIP</string>
+    <string name="nonroot_export_saved">Saved to Downloads: %1$s</string>
+    <string name="nonroot_export_failed">Could not export. Check available storage and try again.</string>
+    <string name="nonroot_copy_setup">Copy setup command</string>
+    <string name="nonroot_copy_check">Copy UID check</string>
+    <string name="nonroot_copy_adb">Copy ADB commands</string>
+    <string name="nonroot_copy_usb">Copy USB command</string>
+    <string name="nonroot_command_copied">Command copied</string>
+    <string name="nonroot_open_guide">Open terminal guide</string>
+    <string name="nonroot_pair_manual">Enter port and code</string>
+    <string name="nonroot_pair_manual_help">In Android Wireless debugging, open Pair device with pairing code. Enter the six-digit code and the port shown in that dialog. On one screen use the notification workflow; for manual input, open both apps in split screen so the Android code stays active.</string>
+    <string name="nonroot_pair_code_required">Enter the six-digit Android code</string>
+    <string name="nonroot_pair_working">Pairing with Android…</string>
+    <string name="nonroot_pair_retry">Pairing failed. Open a new code in Android and try again.</string>
+    <string name="nonroot_pair_start">Start Nonroot Bridge</string>
+    <string name="nonroot_copy_full_setup">Copy setup + wireless ADB</string>
 </resources>

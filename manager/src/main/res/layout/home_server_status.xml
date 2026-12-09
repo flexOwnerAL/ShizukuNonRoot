@@ -24,6 +24,7 @@
         <TextView
             android:id="@android:id/text1"
             style="@style/CardTitle"
+            android:textSize="24sp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:duplicateParentState="true"

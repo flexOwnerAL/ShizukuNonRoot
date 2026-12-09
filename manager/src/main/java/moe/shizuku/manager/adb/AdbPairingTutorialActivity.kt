@@ -1,5 +1,7 @@
 package moe.shizuku.manager.adb
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.app.AppOpsManager
 import android.app.ForegroundServiceStartNotAllowedException
 import android.app.NotificationManager
@@ -11,6 +13,10 @@ import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import moe.shizuku.manager.home.AdbPairDialogFragment
+import moe.shizuku.manager.home.AdbDialogFragment
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import moe.shizuku.manager.AppConstants
@@ -24,6 +30,11 @@ class AdbPairingTutorialActivity : AppBarActivity() {
     private lateinit var binding: AdbPairingTutorialActivityBinding
 
     private var notificationEnabled: Boolean = false
+    private val requestNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        notificationEnabled = isNotificationEnabled()
+        syncNotificationEnabled()
+        if (allowed && notificationEnabled) startPairingService()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +52,8 @@ class AdbPairingTutorialActivity : AppBarActivity() {
 
         binding.apply {
             syncNotificationEnabled()
+            manualPair.setOnClickListener { AdbPairDialogFragment().show(supportFragmentManager) }
+            startAfterPair.setOnClickListener { AdbDialogFragment().show(supportFragmentManager) }
 
             if (DeviceCompatibility.isMiui()) {
                 miui.isVisible = true
@@ -48,7 +61,6 @@ class AdbPairingTutorialActivity : AppBarActivity() {
 
             developerOptions.setOnClickListener {
                 val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 intent.putExtra(":settings:fragment_args_key", "toggle_adb_wireless")
                 try {
                     context.startActivity(intent)
@@ -57,6 +69,12 @@ class AdbPairingTutorialActivity : AppBarActivity() {
             }
 
             notificationOptions.setOnClickListener {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    && !getPreferences(MODE_PRIVATE).getBoolean("notification_requested", false)) {
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("notification_requested", true).apply()
+                    requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    return@setOnClickListener
+                }
                 val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                 try {

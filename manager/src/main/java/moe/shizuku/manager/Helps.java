@@ -9,7 +9,7 @@ public class Helps {
     public static final MultiLocaleEntity APPS = new MultiLocaleEntity();
     public static final MultiLocaleEntity HOME = new MultiLocaleEntity();
     public static final MultiLocaleEntity DOWNLOAD = new MultiLocaleEntity();
-    public static final MultiLocaleEntity RISH = new MultiLocaleEntity();
+    public static final MultiLocaleEntity NROOT = new MultiLocaleEntity();
     public static final MultiLocaleEntity ADB_PERMISSION = new MultiLocaleEntity();
 
     static {
@@ -37,6 +37,6 @@ public class Helps {
         ADB_PERMISSION.put("zh-TW", "https://shizuku.rikka.app/zh-hant/guide/setup/#%E9%80%8F%E9%81%8E%E7%84%A1%E7%B7%9A%E9%99%A4%E9%8C%AF%E5%95%9F%E5%8B%95-%E9%80%8F%E9%81%8E%E9%80%A3%E7%B7%9A%E9%9B%BB%E8%85%A6%E5%95%9F%E5%8B%95-adb-%E6%AC%8A%E9%99%90%E5%8F%97%E9%99%90");
         ADB_PERMISSION.put("en", "https://shizuku.rikka.app/guide/setup/#start-via-wireless-debugging-start-by-connecting-to-a-computer-the-permission-of-adb-is-limited");
 
-        RISH.put("en", "https://github.com/flexOwnerAL/ShizukuNonRoot/blob/nonroot-bridge/docs/TERMINALS.md#rish-в-termux");
+        NROOT.put("en", "https://github.com/flexOwnerAL/ShizukuNonRoot/blob/nonroot-bridge/docs/TERMINALS.md#nroot-termux");
     }
 }

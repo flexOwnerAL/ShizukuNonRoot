@@ -1,0 +1,87 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Nonroot Bridge: installer for the current APK's nroot files in Termux.
+set -euo pipefail
+umask 077
+self=${BASH_SOURCE[0]}
+case ${1:-} in ''|--adb) ;; *) printf 'Usage: bash %s [--adb]\n' "$0" >&2; exit 2 ;; esac
+if [[ ${PREFIX:-} != /data/data/com.termux/files/usr && ${PREFIX:-} != /data/user/0/com.termux/files/usr ]]; then
+  echo 'Run this script in regular Termux, not in a proot distribution.' >&2
+  exit 1
+fi
+base="$HOME/.local/share/nonroot-bridge"
+mkdir -p "$base"
+dir=$(mktemp -d "$base/nroot.XXXXXXXX")
+trap 'rm -rf -- "$dir"' EXIT
+# Decode only the two literal payload sections. The setup file is never downloaded or sourced by this script.
+extract() {
+  awk -v marker="$1" '$0 == marker{inside=1; next} inside && /^__NROOT_/{exit} inside{print}' "$self" | base64 -d
+}
+extract __NROOT_COMMAND__ > "$dir/nroot"
+extract __NROOT_DEX__ > "$dir/nroot.dex"
+[[ -s $dir/nroot && -s $dir/nroot.dex ]] || { echo 'Missing export payload.' >&2; exit 1; }
+chmod 500 "$dir/nroot"
+chmod 400 "$dir/nroot.dex"
+wrapper_tmp=$(mktemp "$PREFIX/bin/.nroot.XXXXXXXX")
+trap 'rm -rf -- "$dir"; rm -f -- "$wrapper_tmp"' EXIT
+wrapper="$PREFIX/bin/nroot"
+old_dir=''
+if [[ -e $wrapper || -L $wrapper ]]; then
+  if [[ -L $wrapper ]] || ! grep -Fxq '# Managed by Nonroot Bridge' "$wrapper"; then
+    echo "An unrelated $wrapper already exists. Move it before setting up nroot." >&2
+    exit 1
+  fi
+  old_dir=$(sed -n 's/^# Files: //p' "$wrapper")
+fi
+{
+  printf '#!%s/bin/bash\n# Managed by Nonroot Bridge\n# Files: %s\n' "$PREFIX" "$dir"
+  printf 'exec /system/bin/sh %q "$@"\n' "$dir/nroot"
+} > "$wrapper_tmp"
+chmod 700 "$wrapper_tmp"
+mv -f -- "$wrapper_tmp" "$wrapper"
+trap - EXIT
+if [[ $old_dir == "$base"/nroot.* && ${old_dir#"$base"/} != */* && $old_dir != "$dir" ]]; then rm -rf -- "$old_dir"; fi
+printf 'nroot installed in Termux.\n'
+
+read_port() {
+  local answer
+  read -r -p "$1" answer
+  [[ $answer =~ ^[0-9]{1,5}$ ]] && (( 10#$answer >= 1 && 10#$answer <= 65535 )) || {
+    echo 'Invalid port.' >&2; return 1;
+  }
+  printf '%d' "$((10#$answer))"
+}
+if [[ ${1:-} == --adb ]]; then
+  command -v adb >/dev/null || pkg install -y android-tools
+  echo 'On this phone, enable Wireless debugging in Android settings. Use a trusted network.'
+  read -r -p 'Pair Termux with this phone now? [y/N] ' pair_now
+  if [[ $pair_now == [yY] ]]; then
+    echo 'Open Pair device with pairing code in Android. ADB will ask for the six-digit code.'
+    pairing=$(read_port 'Pairing port: ')
+    adb pair "127.0.0.1:$pairing"
+  fi
+  echo 'Return to the main Wireless debugging screen; use its connection port (not the pairing port).'
+  port=$(read_port 'Connection port: ')
+  endpoint="127.0.0.1:$port"
+  adb connect "$endpoint"
+  uid=$(adb -s "$endpoint" shell id -u | tr -d '\r\n')
+  [[ $uid == 2000 ]] || { echo "Expected ADB shell UID 2000; got $uid." >&2; exit 1; }
+  user=$(adb -s "$endpoint" shell am get-current-user | tr -d '\r\n')
+  [[ $user =~ ^[0-9]+$ ]] || { echo 'Cannot detect current Android user.' >&2; exit 1; }
+  starter=$(adb -s "$endpoint" shell pm path --user "$user" io.github.flexowneral.nonrootbridge | sed -n 's/^package:\(.*\)\/base\.apk\r\{0,1\}$/\1/p' | head -n 1)
+  [[ $starter =~ ^/data/app/[A-Za-z0-9_=/~.-]+$ && $starter == *io.github.flexowneral.nonrootbridge* ]] || {
+    echo 'Nonroot Bridge is not installed for the active Android user.' >&2; exit 1;
+  }
+  abi=$(adb -s "$endpoint" shell getprop ro.product.cpu.abi | tr -d '\r\n')
+  case "$abi" in
+    arm64-v8a) native=arm64 ;;
+    armeabi-v7a|armeabi) native=arm ;;
+    x86_64) native=x86_64 ;;
+    x86) native=x86 ;;
+    *) echo "Unsupported ABI: $abi" >&2; exit 1 ;;
+  esac
+  # Run only the installed fork's known starter on the explicitly paired local device.
+  adb -s "$endpoint" shell "$starter/lib/$native/libshizuku.so --apk=$starter/base.apk"
+fi
+printf 'With Nonroot Bridge running, enter: nroot -c "id -u"\nApprove the Termux permission prompt in the app. Expected: 2000.\n'
+exit 0
+: <<'__NROOT_END__'

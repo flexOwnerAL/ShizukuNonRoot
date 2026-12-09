@@ -33,7 +33,7 @@ android.applicationVariants.all { variant ->
     variant.outputs.all {
         def outDir = new File(rootDir, "out")
         def mappingPath = new File(outDir, "mapping").absolutePath
-        def dexPath = "${rootProject.rootDir.path}/manager/src/main/assets"
+        def dexPath = rootProject.project(':manager').layout.buildDirectory.dir("generated/nrootAssets/${variant.name}")
         variant.assembleProvider.get().doLast {
             if (variant.getBuildType().isMinifyEnabled()) {
                 copy {
@@ -50,7 +50,7 @@ android.applicationVariants.all { variant ->
                 from file
                 into dexPath
                 rename { String fileName ->
-                    fileName.replace(file.getName(), "rish_shizuku.dex")
+                    fileName.replace(file.getName(), "nroot.dex")
                 }
             }
         }

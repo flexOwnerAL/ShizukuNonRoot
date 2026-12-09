@@ -1,15 +1,15 @@
 package moe.shizuku.manager.home
 
-import android.os.Build
 import moe.shizuku.manager.management.AppsViewModel
 import moe.shizuku.manager.model.ServiceStatus
 import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.recyclerview.IdBasedRecyclerViewAdapter
 import rikka.recyclerview.IndexCreatorPool
-import rikka.shizuku.Shizuku
 
 class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: AppsViewModel) :
     IdBasedRecyclerViewAdapter(ArrayList()) {
+
+    var section: Int = 0
 
     init {
         updateData()
@@ -39,22 +39,22 @@ class HomeAdapter(private val homeModel: HomeViewModel, private val appsModel: A
         val isPrimaryUser = UserHandleCompat.myUserId() == 0
 
         clear()
-        addItem(ServerStatusViewHolder.CREATOR, status, ID_STATUS)
-
-        if (adbPermission) {
-            addItem(ManageAppsViewHolder.CREATOR, status to grantedCount, ID_APPS)
+        when (section) {
+            1 -> addItem(TerminalViewHolder.CREATOR, status, ID_TERMINAL)
+            2 -> {
+                addItem(ServerStatusViewHolder.CREATOR, status, ID_STATUS)
+                if (adbPermission) addItem(ManageAppsViewHolder.CREATOR, status to grantedCount, ID_APPS)
+                if (running && !adbPermission) addItem(AdbPermissionLimitedViewHolder.CREATOR, status, ID_ADB_PERMISSION_LIMITED)
+                addItem(LearnMoreViewHolder.CREATOR, null, ID_LEARN_MORE)
+            }
+            else -> {
+                addItem(ServerStatusViewHolder.CREATOR, status, ID_STATUS)
+                if (isPrimaryUser) {
+                    addItem(StartWirelessAdbViewHolder.CREATOR, null, ID_START_WADB)
+                    addItem(StartAdbViewHolder.CREATOR, null, ID_START_ADB)
+                }
+            }
         }
-        addItem(TerminalViewHolder.CREATOR, status, ID_TERMINAL)
-
-        if (running && !adbPermission) {
-            addItem(AdbPermissionLimitedViewHolder.CREATOR, status, ID_ADB_PERMISSION_LIMITED)
-        }
-
-        if (isPrimaryUser) {
-            addItem(StartWirelessAdbViewHolder.CREATOR, null, ID_START_WADB)
-            addItem(StartAdbViewHolder.CREATOR, null, ID_START_ADB)
-        }
-        addItem(LearnMoreViewHolder.CREATOR, null, ID_LEARN_MORE)
         notifyDataSetChanged()
     }
 }

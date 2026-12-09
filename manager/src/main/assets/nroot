@@ -1,0 +1,26 @@
+#!/system/bin/sh
+set -eu
+BASEDIR=$(dirname "$0")
+DEX="$BASEDIR"/nroot.dex
+
+if [ ! -f "$DEX" ]; then
+  echo "Cannot find $DEX, please check the tutorial in Nonroot Bridge"
+  exit 1
+fi
+
+if [ "$(/system/bin/getprop ro.build.version.sdk)" -ge 34 ]; then
+  if [ -w "$DEX" ]; then
+    echo "On Android 14+, app_process cannot load writable dex."
+    echo "Attempting to remove the write permission..."
+    chmod 400 "$DEX" || true
+  fi
+  if [ -w "$DEX" ]; then
+    echo "Cannot remove the write permission of $DEX."
+    echo "Move the DEX into your terminal app's private storage."
+    exit 1
+  fi
+fi
+
+# Keep the underlying protocol compatible; the public command is nroot.
+export RISH_APPLICATION_ID="${NROOT_APPLICATION_ID:-${RISH_APPLICATION_ID:-com.termux}}"
+exec /system/bin/app_process -Djava.class.path="$DEX" /system/bin --nice-name=nroot rikka.shizuku.shell.ShizukuShellLoader "$@"

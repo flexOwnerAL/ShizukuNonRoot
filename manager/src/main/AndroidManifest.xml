@@ -83,7 +83,7 @@
             android:label="@string/adb_pairing" />
         <activity
             android:name=".shell.ShellTutorialActivity"
-            android:label="@string/home_terminal_title" />
+            android:label="@string/nonroot_nroot_terminal" />
         <activity
             android:name=".settings.SettingsActivity"
             android:exported="false"

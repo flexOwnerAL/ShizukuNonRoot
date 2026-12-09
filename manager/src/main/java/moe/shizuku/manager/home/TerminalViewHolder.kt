@@ -1,5 +1,6 @@
 package moe.shizuku.manager.home
 
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -7,6 +8,7 @@ import moe.shizuku.manager.R
 import moe.shizuku.manager.databinding.HomeItemContainerBinding
 import moe.shizuku.manager.databinding.HomeTerminalBinding
 import moe.shizuku.manager.model.ServiceStatus
+import moe.shizuku.manager.shell.ShellTutorialActivity
 import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
 
@@ -33,6 +35,6 @@ class TerminalViewHolder(private val binding: HomeTerminalBinding, private val r
     }
 
     override fun onClick(v: View) {
-        ConnectionGuide.showTerminalOptions(v.context, data.isRunning)
+        v.context.startActivity(Intent(v.context, ShellTutorialActivity::class.java))
     }
 }
