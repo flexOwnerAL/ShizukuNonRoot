@@ -1,5 +1,5 @@
 <resources>
-    <color name="nonroot_launcher_bg">#07574F</color>
+    <color name="nonroot_launcher_bg">#201941</color>
     <string name="nonroot_author">Fork by flexOwnerAL · Based on RikkaApps/Shizuku</string>
     <string name="nonroot_diagnostics">Connection diagnostics</string>
     <string name="nonroot_refresh">Refresh status card</string>

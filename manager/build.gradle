@@ -1,4 +1,5 @@
 import java.nio.file.Paths
+
 import com.android.build.gradle.internal.tasks.CompileArtProfileTask
 
 plugins {
@@ -9,12 +10,18 @@ plugins {
     id('dev.rikka.tools.materialthemebuilder')
 }
 
+def packageAbis = providers.gradleProperty('nonrootAbis')
+        .orElse('arm64-v8a,armeabi-v7a,x86_64')
+        .map { it.split(',').collect { abi -> abi.trim() }.findAll { abi -> abi } }
 android {
     namespace 'moe.shizuku.manager'
     defaultConfig {
         applicationId "io.github.flexowneral.nonrootbridge"
         versionCode rootProject.ext.versionCode
         versionName rootProject.ext.versionName
+        ndk {
+            abiFilters.addAll(packageAbis.get())
+        }
         externalNativeBuild {
             cmake {
                 arguments '-DANDROID_STL=none'
