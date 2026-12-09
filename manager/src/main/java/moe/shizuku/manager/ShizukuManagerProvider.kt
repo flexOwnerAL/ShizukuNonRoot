@@ -1,6 +1,8 @@
 package moe.shizuku.manager
 
+import android.os.Binder
 import android.os.Bundle
+import moe.shizuku.manager.model.ServiceStatus
 import androidx.core.os.bundleOf
 import moe.shizuku.api.BinderContainer
 import moe.shizuku.manager.utils.Logger.LOGGER
@@ -25,6 +27,8 @@ class ShizukuManagerProvider : ShizukuProvider() {
     }
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
+        if ((method == METHOD_SEND_USER_SERVICE || method == "sendBinder") &&
+            Binder.getCallingUid() != ServiceStatus.ADB_SHELL_UID) return null
         if (extras == null) return null
 
         return if (method == METHOD_SEND_USER_SERVICE) {

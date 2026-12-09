@@ -7,7 +7,6 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
-#include <sched.h>
 #include <cctype>
 #include <cerrno>
 #include "misc.h"
@@ -102,19 +101,6 @@ uintptr_t memsearch(const uintptr_t start, const uintptr_t end, const void *valu
 
         _start += 1;
     }
-}
-
-int switch_mnt_ns(int pid) {
-    char mnt[32];
-    snprintf(mnt, sizeof(mnt), "/proc/%d/ns/mnt", pid);
-    if (access(mnt, R_OK) == -1) return -1;
-
-    int fd = open(mnt, O_RDONLY);
-    if (fd < 0) return -1;
-
-    int res = setns(fd, 0);
-    close(fd);
-    return res;
 }
 
 void foreach_proc(foreach_proc_function *func) {

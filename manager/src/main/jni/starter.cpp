@@ -7,14 +7,11 @@
 #include <cstring>
 #include <libgen.h>
 #include <sys/stat.h>
-#include <sys/system_properties.h>
 #include <cerrno>
 #include <string>
 #include <termios.h>
 #include "android.h"
 #include "misc.h"
-#include "selinux.h"
-#include "cgroup.h"
 #include "logging.h"
 
 #ifdef DEBUG
@@ -27,12 +24,12 @@
 #define EXIT_FATAL_FORK 4
 #define EXIT_FATAL_APP_PROCESS 5
 #define EXIT_FATAL_UID 6
+#define EXIT_FATAL_ANDROID_VERSION 11
 #define EXIT_FATAL_PM_PATH 7
 #define EXIT_FATAL_KILL 9
-#define EXIT_FATAL_BINDER_BLOCKED_BY_SELINUX 10
 
-#define PACKAGE_NAME "moe.shizuku.privileged.api"
-#define SERVER_NAME "shizuku_server"
+#define PACKAGE_NAME "io.github.flexowneral.nonrootbridge"
+#define SERVER_NAME "nonroot_bridge_server"
 #define SERVER_CLASS_PATH "rikka.shizuku.server.ShizukuService"
 
 #if defined(__arm__)
@@ -134,51 +131,11 @@ static void start_server(const char *path, const char *main_class, const char *p
             run_server(path, main_class, process_name);
         }
         default: {
-            printf("info: shizuku_server pid is %d\n", pid);
+            printf("info: nonroot_bridge_server pid is %d\n", pid);
             printf("info: shizuku_starter exit with 0\n");
             exit(EXIT_SUCCESS);
         }
     }
-}
-
-static int check_selinux(const char *s, const char *t, const char *c, const char *p) {
-    int res = se::selinux_check_access(s, t, c, p, nullptr);
-#ifndef DEBUG
-    if (res != 0) {
-#endif
-    printf("info: selinux_check_access %s %s %s %s: %d\n", s, t, c, p, res);
-    fflush(stdout);
-#ifndef DEBUG
-    }
-#endif
-    return res;
-}
-
-static int switch_cgroup() {
-    int pid = getpid();
-    if (cgroup::switch_cgroup("/acct", pid)) {
-        printf("info: switch cgroup succeeded, cgroup in /acct\n");
-        return 0;
-    }
-    if (cgroup::switch_cgroup("/dev/cg2_bpf", pid)) {
-        printf("info: switch cgroup succeeded, cgroup in /dev/cg2_bpf\n");
-        return 0;
-    }
-    if (cgroup::switch_cgroup("/sys/fs/cgroup", pid)) {
-        printf("info: switch cgroup succeeded, cgroup in /sys/fs/cgroup\n");
-        return 0;
-    }
-    char buf[PROP_VALUE_MAX + 1];
-    if (__system_property_get("ro.config.per_app_memcg", buf) > 0 &&
-        strncmp(buf, "false", 5) != 0) {
-        if (cgroup::switch_cgroup("/dev/memcg/apps", pid)) {
-            printf("info: switch cgroup succeeded, cgroup in /dev/memcg/apps\n");
-            return 0;
-        }
-    }
-    printf("warn: can't switch cgroup\n");
-    fflush(stdout);
-    return -1;
 }
 
 int main(int argc, char *argv[]) {
@@ -189,38 +146,15 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    uid_t uid = getuid();
-    if (uid != 0 && uid != 2000) {
-        perrorf("fatal: run Shizuku from non root nor adb user (uid=%d).\n", uid);
-        exit(EXIT_FATAL_UID);
+    if (android_get_device_api_level() < 34) {
+        perrorf("fatal: Nonroot Bridge requires Android 14 or newer.\n");
+        return EXIT_FATAL_ANDROID_VERSION;
     }
 
-    se::init();
-
-    if (uid == 0) {
-        switch_cgroup();
-
-        if (android_get_device_api_level() >= 29) {
-            printf("info: switching mount namespace to init...\n");
-            switch_mnt_ns(1);
-        }
-    }
-
-    if (uid == 0) {
-        char *context = nullptr;
-        if (se::getcon(&context) == 0) {
-            int res = 0;
-
-            res |= check_selinux("u:r:untrusted_app:s0", context, "binder", "call");
-            res |= check_selinux("u:r:untrusted_app:s0", context, "binder", "transfer");
-
-            if (res != 0) {
-                perrorf("fatal: the su you are using does not allow app (u:r:untrusted_app:s0) to connect to su (%s) with binder.\n",
-                        context);
-                exit(EXIT_FATAL_BINDER_BLOCKED_BY_SELINUX);
-            }
-            se::freecon(context);
-        }
+    constexpr uid_t shell_uid = 2000;
+    if (getuid() != shell_uid || geteuid() != shell_uid) {
+        perrorf("fatal: Nonroot Bridge requires the Android ADB shell (UID 2000).\n");
+        return EXIT_FATAL_UID;
     }
 
     printf("info: starter begin\n");
@@ -242,7 +176,7 @@ int main(int argc, char *argv[]) {
         if (kill(pid, SIGKILL) == 0)
             printf("info: killed %d (%s)\n", pid, name);
         else if (errno == EPERM) {
-            perrorf("fatal: can't kill %d, please try to stop existing Shizuku from app first.\n", pid);
+            perrorf("fatal: can't kill %d, please try to stop existing Nonroot Bridge from app first.\n", pid);
             exit(EXIT_FATAL_KILL);
         } else {
             printf("warn: failed to kill %d (%s)\n", pid, name);

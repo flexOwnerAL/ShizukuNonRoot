@@ -10,5 +10,10 @@ data class ServiceStatus(
         val permission: Boolean = false
 ) {
     val isRunning: Boolean
-        get() = uid != -1 && Shizuku.pingBinder()
+        get() = uid == ADB_SHELL_UID && Shizuku.pingBinder()
+
+    companion object {
+        const val ADB_SHELL_UID = 2000
+    }
+
 }

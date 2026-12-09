@@ -59,6 +59,10 @@ public class ServiceStarter {
     }
 
     public static void main(String[] args) {
+        if (android.system.Os.getuid() != 2000 || android.system.Os.geteuid() != 2000) {
+            System.exit(6);
+            return;
+        }
         if (Looper.getMainLooper() == null) {
             Looper.prepareMainLooper();
         }
@@ -92,7 +96,7 @@ public class ServiceStarter {
     }
 
     private static boolean sendBinder(IBinder binder, String token, boolean retry) {
-        String packageName = "moe.shizuku.privileged.api";
+        String packageName = "io.github.flexowneral.nonrootbridge";
         String name = packageName + ".shizuku";
         int userId = 0;
         IContentProvider provider = null;

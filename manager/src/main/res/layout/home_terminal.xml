@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:duplicateParentState="true"
-            android:text="@string/home_terminal_title" />
+            android:text="@string/nonroot_terminal_title" />
 
         <TextView
             android:id="@android:id/text2"

@@ -27,6 +27,7 @@ class HomeViewModel : ViewModel() {
         }
 
         val uid = Shizuku.getUid()
+        if (uid != ServiceStatus.ADB_SHELL_UID) return ServiceStatus()
         val apiVersion = Shizuku.getVersion()
         val patchVersion = Shizuku.getServerPatchVersion().let { if (it < 0) 0 else it }
         val seContext = if (apiVersion >= 6) {

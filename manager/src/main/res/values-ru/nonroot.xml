@@ -1,0 +1,37 @@
+<resources>
+    <string name="nonroot_author">Автор форка: flexOwnerAL · На основе RikkaApps/Shizuku</string>
+    <string name="nonroot_diagnostics">Диагностика подключения</string>
+    <string name="nonroot_refresh">Обновить статус</string>
+    <string name="nonroot_status_offline_hint">Нажмите, чтобы проверить настройки отладки и увидеть инструкцию.</string>
+    <string name="nonroot_usb_summary">Подключите компьютер по USB, разрешите отладку и скопируйте команду запуска. После перезагрузки запустите службу заново.</string>
+    <string name="nonroot_wireless_summary">Выполните сопряжение в настройках отладки по Wi‑Fi. Компьютер не нужен.</string>
+    <string name="nonroot_wireless_steps">1. Включите отладку по Wi‑Fi в разделе «Для разработчиков» в доверенной сети.\n2. Нажмите «Сопряжение» в Nonroot Bridge, а в настройках Android — «Подключить устройство с помощью кода». Введите код в уведомлении приложения.\n3. Вернитесь в Nonroot Bridge и нажмите «Запустить». Если поиск не сработал, введите порт подключения с главного экрана отладки по Wi‑Fi, а не порт сопряжения.</string>
+    <string name="nonroot_enter_port">Ввести порт подключения</string>
+    <string name="nonroot_port_hint">Порт (1–65535)</string>
+    <string name="nonroot_port_help">Введите порт из строки «IP-адрес и порт» на главном экране отладки по Wi‑Fi, а не из окна сопряжения.</string>
+    <string name="nonroot_on">вкл.</string>
+    <string name="nonroot_off">выкл.</string>
+    <string name="nonroot_unknown">неизвестно</string>
+    <string name="nonroot_diag_android">Android %1$s · API %2$d</string>
+    <string name="nonroot_diag_usb">Отладка по USB: %1$s</string>
+    <string name="nonroot_diag_wifi">Отладка по Wi‑Fi: %1$s</string>
+    <string name="nonroot_diag_running">Служба подключена · ADB shell, UID %1$d</string>
+    <string name="nonroot_diag_permissions">Может выдавать разрешения Android: %1$s</string>
+    <string name="nonroot_diag_api">Версия API службы: %1$d.%2$d</string>
+    <string name="nonroot_diag_offline">Служба ADB не подключена.</string>
+    <string name="nonroot_terminal_title">Termux и UserLAnd</string>
+    <string name="nonroot_terminal_summary">Настройте терминал на этом устройстве и проверьте доступ к ADB shell.</string>
+    <string name="nonroot_termux">Termux · ADB по Wi‑Fi</string>
+    <string name="nonroot_userland">UserLAnd · ADB по Wi‑Fi</string>
+    <string name="nonroot_termux_install">Установите ADB в Termux: pkg install android-tools</string>
+    <string name="nonroot_userland_install">Установите свежий ADB с поддержкой pair из репозитория дистрибутива. В Debian/Ubuntu пакет называется adb. Если pair недоступна, используйте Termux.</string>
+    <string name="nonroot_terminal_steps">1. Откройте окно сопряжения по коду в настройках Android. В терминале выполните adb pair IP:ПОРТ_СОПРЯЖЕНИЯ и введите код с экрана Android.\n\n2. Возьмите адрес и порт подключения с главного экрана отладки: adb connect IP:ПОРТ\n\n3. Проверьте: adb -s IP:ПОРТ shell id -u\nОжидаемый результат: 2000.\n\n4. Запуск службы:\nadb -s IP:ПОРТ shell %1$s</string>
+    <string name="nonroot_termux_rish">Инструкция по rish</string>
+    <string name="nonroot_start_button">Запустить</string>
+    <string name="nonroot_start_connecting">1. Подключение к отладке Android по Wi‑Fi…</string>
+    <string name="nonroot_start_waiting">2. Команда выполнена. Ожидание службы ADB…</string>
+    <string name="nonroot_start_success">3. Подключено · ADB shell, UID 2000. Вернитесь на главный экран.</string>
+    <string name="nonroot_start_failed">Запуск не завершился. Проверьте сопряжение и журнал ниже.</string>
+    <string name="nonroot_start_unreachable">Порт не отвечает. Проверьте, что отладка по Wi‑Fi включена, и укажите порт подключения, а не сопряжения.</string>
+    <string name="nonroot_start_timeout">Служба не подключилась вовремя. Вернитесь на главный экран и откройте «Диагностика подключения».</string>
+</resources>

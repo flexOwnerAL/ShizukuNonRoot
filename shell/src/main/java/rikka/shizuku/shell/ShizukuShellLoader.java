@@ -1,6 +1,5 @@
 package rikka.shizuku.shell;
 
-import android.app.ActivityManagerNative;
 import android.app.IActivityManager;
 import android.content.Intent;
 import android.os.Binder;
@@ -53,47 +52,15 @@ public class ShizukuShellLoader {
         Bundle data = new Bundle();
         data.putBinder("binder", receiverBinder);
 
-        Intent intent = new Intent("rikka.shizuku.intent.action.REQUEST_BINDER")
-                .setPackage("moe.shizuku.privileged.api")
+        Intent intent = new Intent("io.github.flexowneral.nonrootbridge.action.REQUEST_TERMINAL_BINDER")
+                .setPackage("io.github.flexowneral.nonrootbridge")
                 .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
                 .putExtra("data", data);
 
         IBinder amBinder = ServiceManager.getService("activity");
-        IActivityManager am;
-        if (Build.VERSION.SDK_INT >= 26) {
-            am = IActivityManager.Stub.asInterface(amBinder);
-        } else {
-            am = ActivityManagerNative.asInterface(amBinder);
-        }
-
-        // broadcastIntent will fail on Android 8.x
-        //  com.android.server.am.ActivityManagerService.isInstantApp(ActivityManagerService.java:18547)
-        //  com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:18972)
-        //  com.android.server.am.ActivityManagerService.broadcastIntent(ActivityManagerService.java:19703)
-        //
-        try {
-            am.broadcastIntent(null, intent, null, null, 0, null, null,
-                    null, -1, null, true, false, 0);
-        } catch (Throwable e) {
-            if ((Build.VERSION.SDK_INT != Build.VERSION_CODES.O && Build.VERSION.SDK_INT != Build.VERSION_CODES.O_MR1)
-                    || !Objects.equals(e.getMessage(), "Calling application did not provide package name")) {
-                throw e;
-            }
-
-            System.err.println("broadcastIntent fails on Android 8.0 or 8.1, fallback to startActivity");
-            System.err.flush();
-
-            Intent activityIntent = Intent.createChooser(
-                    new Intent("rikka.shizuku.intent.action.REQUEST_BINDER")
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
-                            .putExtra("data", data),
-                    "Request binder from Shizuku"
-            );
-
-            am.startActivityAsUser(null, callingPackage, activityIntent, null, null, null, 0, 0, null, null, Os.getuid() / 100000);
-        }
+        IActivityManager am = IActivityManager.Stub.asInterface(amBinder);
+        am.broadcastIntent(null, intent, null, null, 0, null, null,
+                null, -1, null, true, false, 0);
     }
 
     private static void onBinderReceived(IBinder binder, String sourceDir) {
@@ -111,7 +78,7 @@ public class ShizukuShellLoader {
                     .invoke(null, args, callingPackage, binder, handler);
         } catch (ClassNotFoundException tr) {
             System.err.println("Class not found");
-            System.err.println("Make sure you have Shizuku v12.0.0 or above installed");
+            System.err.println("Make sure you have Nonroot Bridge installed");
             System.err.flush();
             System.exit(1);
         } catch (Throwable tr) {
@@ -154,8 +121,8 @@ public class ShizukuShellLoader {
 
         handler.postDelayed(() -> abort(
                 String.format(
-                        "Request timeout. The connection between the current app (%1$s) and Shizuku app may be blocked by your system. " +
-                                "Please disable all battery optimization features for both current app (%1$s) and Shizuku app.",
+                        "Request timeout. The connection between the current app (%1$s) and Nonroot Bridge may be blocked by your system. " +
+                                "Please disable all battery optimization features for both current app (%1$s) and Nonroot Bridge.",
                         packageName)
         ), 5000);
 

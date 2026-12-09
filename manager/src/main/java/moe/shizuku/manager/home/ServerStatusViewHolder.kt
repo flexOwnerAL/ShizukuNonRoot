@@ -15,7 +15,6 @@ import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuApiConstants
-import rikka.shizuku.server.ServerConstants
 
 class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root: View) :
     BaseViewHolder<ServiceStatus>(root) {
@@ -33,10 +32,12 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
     private inline val iconView get() = binding.icon
 
     override fun onBind() {
+        itemView.setOnClickListener { view ->
+            ConnectionGuide.showDiagnostics(view.context, data, onRefresh = null)
+        }
         val context = itemView.context
         val status = data
         val ok = status.isRunning
-        val isRoot = status.uid == 0
         val apiVersion = status.apiVersion
         val patchVersion = status.patchVersion
         if (ok) {
@@ -44,7 +45,7 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
         } else {
             iconView.setImageDrawable(ContextCompat.getDrawable(context, R.drawable.ic_server_error_24dp))
         }
-        val user = if (isRoot) "root" else "adb"
+        val user = "ADB · UID ${status.uid}"
         val title = if (ok) {
             context.getString(R.string.home_status_service_is_running, context.getString(R.string.app_name))
         } else {
@@ -61,7 +62,7 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
                 context.getString(R.string.home_status_service_version, user, "${apiVersion}.${patchVersion}")
             }
         } else {
-            ""
+            context.getString(R.string.nonroot_status_offline_hint)
         }
         textView.text = title.toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE)
         summaryView.text = summary.toHtml(HtmlCompat.FROM_HTML_OPTION_TRIM_WHITESPACE)

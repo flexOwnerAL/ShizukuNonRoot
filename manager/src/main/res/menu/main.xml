@@ -13,6 +13,11 @@
         android:showAsAction="never"/>
 
     <item
+        android:id="@+id/action_diagnostics"
+        android:title="@string/nonroot_diagnostics"
+        android:showAsAction="never" />
+
+    <item
         android:id="@+id/action_about"
         android:title="@string/action_about"
         android:showAsAction="never"/>

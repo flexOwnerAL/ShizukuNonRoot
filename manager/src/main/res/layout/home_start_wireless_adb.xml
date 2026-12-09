@@ -54,7 +54,7 @@
     <com.google.android.material.button.MaterialButton
         android:id="@android:id/button1"
         style="@style/CardButton"
-        android:text="@string/home_root_button_start"
+        android:text="@string/nonroot_start_button"
         app:icon="@drawable/ic_server_start_24dp" />
 
 </LinearLayout>
